@@ -1,0 +1,65 @@
+@font-face {
+  font-family: "LM Mono 9";
+  font-style: normal;
+  src: url(lmmono9-regular.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Mono 10";
+  font-style: normal;
+  src: url(lmmono10-regular.otf) format('opentype');
+}
+
+/* @font-face {
+  font-family: "LM Roman 6";
+  font-style: normal;
+  src: url(lmroman6-regular.otf) format('opentype');
+} */
+
+@font-face {
+  font-family: "LM Roman 7";
+  font-style: normal;
+  src: url(lmroman7-regular.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Roman 7";
+  font-style: italic;
+  src: url(lmroman7-italic.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Roman 9";
+  font-style: italic;
+  src: url(lmroman9-italic.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Roman 9";
+  font-style: normal;
+  src: url(lmroman9-regular.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Roman 10";
+  font-style: italic;
+  src: url(lmroman10-italic.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Roman 10";
+  font-style: normal;
+  src: url(lmroman10-regular.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Sans 9";
+  font-style: oblique;
+  src: url(lmsans9-oblique.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Sans 10";
+  font-style: oblique;
+  src: url(lmsans10-oblique.otf) format('opentype');
+}

@@ -13,11 +13,19 @@ import os.path
 import panflute as pf
 import re
 
+from pprint import pprint
+import sys
+
 embedded_md = re.compile('@@(.*?)@@|@(.*?)@')
-classes_with_embedded_md = ('cpp', 'default', 'diff', 'nasm', 'rust')
+grammar_term = re.compile(r'(.*)#([a-z\-]+)#(.*)');
+pluses = re.compile(r'(.*?)(\++)(.*)')
+stable_name = re.compile(r'(.*)\[([a-z\.]+)\](?:\/([\d\.]+))?(.*)')
+cwg_link = re.compile(r'(.*)@CWG(\d+)(.*)')
+classes_with_embedded_md = ('cpp', 'default', 'diff', 'nasm', 'rust', 'co')
 stable_names = {}
 refs = {}
 headers = {}
+pnum_counter = -1
 
 def wrap_elem(opening, elem, closing):
     if isinstance(elem, pf.Div):
@@ -190,11 +198,12 @@ def finalize(doc):
 
             result = pf.convert_text(
                 pf.Plain(*pf.convert_text(match)[0].content)
+                    .walk(custom_syntax, doc)
                     .walk(divspan, doc)
                     .walk(init_code_elems, doc),
                 input_format='panflute',
                 output_format=doc.format,
-                extra_args=['--syntax-definition', os.path.join(datadir, 'syntax', 'isocpp.xml')])
+                extra_args=['--syntax-definition', os.path.join(datadir, 'syntax', 'isocpp.xml'), '--wrap=none'])
 
             convert.cache[match] = result
             return result
@@ -297,7 +306,7 @@ def divspan(elem, doc):
     > The return type is `decltype(`_e_(`m`)`)` [for the first form]{.add}.
     """
 
-    def _color(html_color):
+    def _color(elem, html_color):
         wrap_elem(
             pf.RawInline(f'{{\\color[HTML]{{{html_color}}}', 'latex'),
             elem,
@@ -305,12 +314,22 @@ def divspan(elem, doc):
         elem.attributes['style'] = f'color: #{html_color}'
 
     def _nonnormative(name):
+        delimiter_start = pf.Span(pf.Str('['), pf.Emph(pf.Str(f'{name.title()}:')), pf.Space, classes=(f"{name}-end{name}",))
+        delimiter_end = pf.Span(pf.Str('  — '), pf.Emph(pf.Str(f'end {name.lower()}')), pf.Str(' ]'), classes=(f"{name}-end{name}",))
+        if 'add' in elem.classes:
+            elem.classes.remove('add')
+            _diff(delimiter_start, 'addcolor', 'uline', 'ins')
+            _diff(delimiter_end, 'addcolor', 'uline', 'ins')
+        if 'rm' in elem.classes:
+            elem.classes.remove('rm')
+            _diff(delimiter_start, 'rmcolor', 'sout', 'del')
+            _diff(delimiter_end, 'rmcolor', 'sout', 'del')
         wrap_elem(
-            pf.Span(pf.Str('[ '), pf.Emph(pf.Str(f'{name.title()}:')), pf.Space),
+            delimiter_start,
             elem,
-            pf.Span(pf.Str(' — '), pf.Emph(pf.Str(f'end {name.lower()}')), pf.Str(' ]')))
+            delimiter_end)
 
-    def _diff(color, latex_tag, html_tag):
+    def _diff(elem, color, latex_tag, html_tag):
         if isinstance(elem, pf.Span):
             def protect_code(elem, doc):
                 if isinstance(elem, pf.Code):
@@ -326,10 +345,12 @@ def divspan(elem, doc):
                 pf.RawInline(f'<{html_tag}>', 'html'),
                 elem,
                 pf.RawInline(f'</{html_tag}>', 'html'))
-        _color(doc.get_metadata(color))
+        _color(elem, doc.get_metadata(color))
 
     def pnum():
         num = pf.stringify(elem)
+        global pnum_counter
+        pnum_counter += 1
 
         if '.' in num:
             num = f'({num})'
@@ -338,7 +359,7 @@ def divspan(elem, doc):
             return pf.RawInline(f'\\pnum{{{num}}}', 'latex')
         elif doc.format == 'html':
             return pf.Span(
-                pf.RawInline(f'<a class="marginalized">{num}</a>', 'html'),
+                pf.RawInline(f'<a id="pnum-{pnum_counter}" href="#pnum-{pnum_counter}" class="marginalized">{num}</a>', 'html'),
                 classes=['marginalizedparent'])
 
         return pf.Superscript(pf.Str(num))
@@ -347,15 +368,15 @@ def divspan(elem, doc):
     def note():    _nonnormative('note')
     def ednote():
         wrap_elem(pf.Str("[ Editor's note: "), elem, pf.Str(' ]'))
-        _color('0000ff')
+        _color(elem, '0000ff')
     def draftnote():
         audience = elem.attributes.get('audience')
         text = 'Drafting note' + (f' for {audience}' if audience is not None else '')
         wrap_elem(pf.Str(f'[ {text}: '), elem, pf.Str(' ]'))
-        _color('0000ff')
+        _color(elem, '0000ff')
 
-    def add(): _diff('addcolor', 'uline', 'ins')
-    def rm():  _diff('rmcolor', 'sout', 'del')
+    def add(): return _diff(elem, 'addcolor', 'uline', 'ins')
+    def rm():  return _diff(elem, 'rmcolor', 'sout', 'del')
 
     if not any(isinstance(elem, cls) for cls in [pf.Div, pf.Span]):
         return None
@@ -369,11 +390,13 @@ def divspan(elem, doc):
         link = pf.Link(
             pf.Str(f'[{target}]'),
             url=f'https://wg21.link/{target}')
-        if number is not None:
-            return pf.Span(link) if 'unnumbered' in elem.classes else pf.Span(pf.Str(number), pf.Space(), link)
-        else:
+        if number is None:
             pf.debug('mpark/wg21: stable name', target, 'not found')
-            return link
+
+        if 'unnumbered' not in elem.classes and number is not None:
+            return pf.Span(pf.Str(number), pf.Space(), link, classes=elem.classes)
+        else:
+           return pf.Span(link, classes=elem.classes)
 
     note_cls = next(iter(cls for cls in elem.classes if cls in {'example', 'note', 'ednote', 'draftnote'}), None)
     if note_cls == 'example':  example()
@@ -573,8 +596,54 @@ def automatic_header_link(elem, doc):
 
     return pf.Link(pf.Str(header_text), url=elem.url)
 
+def custom_syntax(elem, doc):
+    if isinstance(elem, pf.CodeBlock):
+        code = pf.stringify(elem)
+        altered = re.sub(r"((?:[^@][^\[])|^)(//.*)", r"\1@[\2]{.comment}@", code, flags=re.MULTILINE)
+        if code != altered:
+            return pf.CodeBlock(altered, classes=elem.classes)
+
+    if isinstance(elem, pf.Str):
+        text = pf.stringify(elem)
+        matches = grammar_term.search(text)
+        if matches is not None:
+            return pf.Span(
+                pf.Str(matches[1]),
+                pf.Span(pf.Str(matches[2]), classes=('grammarterm',)),
+                pf.Str(matches[3]))
+
+        matches = pluses.search(text)
+        if matches is not None:
+            return pf.Span(
+                pf.Str(matches[1]),
+                pf.Span(pf.Str(matches[2]), classes=('smallplus',)),
+                pf.Str(matches[3]))
+
+        matches = stable_name.search(text)
+        if matches is not None:
+            url = f'https://wg21.link/{matches[2]}'
+            link_text = f'[{matches[2]}]'
+            if matches[3] is not None:
+                url += f'#{matches[3]}'
+                link_text += f'/{matches[3]}'
+            return pf.Span(
+                pf.Str(matches[1]),
+                pf.Link(pf.Str(link_text), url=url),
+                pf.Str(matches[4]))
+
+        matches = cwg_link.search(text)
+        if matches is not None:
+            print(f"cwg link {matches[2]}", file=sys.stderr)
+            url = f'https://cplusplus.github.io/CWG/issues/{matches(2)}.html'
+            link_text = f'CWG{matches[2]}'
+            return pf.Span(
+                pf.Str(matches[1]),
+                pf.Link(pf.Str(link_text), url=url),
+                pf.Str(matches[3]))
+
 if __name__ == '__main__':
   pf.run_filters([
+      custom_syntax,
       divspan,
       cmptable,
       # after `cmptable` because...

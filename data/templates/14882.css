@@ -51,9 +51,18 @@ li {
 	margin-bottom: 0.6em;
 }
 
-h1, h2, h3, h4 {
-  position: relative;
-  line-height: 1;
+h1 {
+    hyphens: none;
+}
+
+h2, h3, h4 {
+    position: relative;
+    line-height: 1;
+    padding-right: 40px;
+
+	span:has(a) {
+		float: right;
+  	}
 }
 
 a.self-link {
@@ -125,10 +134,13 @@ span.marginalizedparent {
 	left: -5em;
 }
 
-li span.marginalizedparent { left: -7em; }
-li ul > li span.marginalizedparent { left: -9em; }
-li ul > li ul > li span.marginalizedparent { left: -11em; }
-li ul > li ul > li ul > li span.marginalizedparent { left: -13em; }
+li span.marginalizedparent { left: -7.5em; }
+li ul > li span.marginalizedparent { left: -10em; }
+li ul > li ul > li span.marginalizedparent { left: -12.5em; }
+li ul > li ul > li ul > li span.marginalizedparent { left: -15em; }
+
+blockquote > blockquote span.marginalizedparent { left: -8em; }
+blockquote > blockquote ul > li span.marginalizedparent { left: -10.5em; }
 
 div.footnoteNumberParent {
 	position: relative;
@@ -219,7 +231,11 @@ span.rlap {
 }
 
 span.descr { font-style: normal; font-family: serif; }
-span.grammarterm { font-style: italic; }
+span.grammarterm {
+	font-family: sans-serif;
+	font-style: oblique;
+	font-size-adjust: 0.45;
+}
 span.term { font-style: italic; }
 span.terminal { font-family: monospace; font-style: normal; }
 span.nonterminal { font-style: italic; }
@@ -289,6 +305,154 @@ div.itemdecl {
 code.itemdeclcode {
 	white-space: pre;
 	display: block;
+}
+
+#TOC span.sref {
+    float: right;
+}
+
+.comment {
+    font-family: serif;
+	font-style: italic;
+}
+
+.sourceCode {
+    font-style: normal;
+}
+
+div.sourceCode {
+    background-color: #f1f8fe;
+}
+
+#switches {
+	font-size: 90%;
+	background-color: #bbffe8;
+	position: sticky;
+	top: 0;
+	left: 100%;
+	z-index: 2;
+	width: fit-content;
+	float: right;
+	padding-left: 2px;
+	margin-right: -5.55em;
+	/* transform: translateX(100%); */
+}
+
+body:has(#hide_rm:checked) blockquote .rm {
+	display: none;
+}
+
+body:has(#strikethrough_rm:not(:checked)) blockquote {
+	del, .rm {
+		text-decoration-line: none;
+	}
+}
+
+body:has(#strikethrough_rm:checked) blockquote {
+	del, .rm {
+		text-decoration-line: line-through;
+	}
+}
+
+/* Standard wording */
+blockquote {
+	font-family: "LM Roman 10";
+	font-size: calc(10pt * 1.2);
+	border: 1.5px solid #ccc;
+	border-radius: 4px;
+	background-color: #f0f0f0;
+	padding-left: 0.5em;
+	padding-right: 0.5em;
+	line-height: 1.20;
+
+	blockquote {
+	  	border: 0px;
+	}
+
+	/* Blocks with grammar productions */
+	blockquote:has(div.line-block) {
+		font-family: "LM Sans 9";
+		font-size: calc(9pt * 1.2);
+		margin-left: 30pt;
+		padding-left: 0pt;
+		margin-top: 0.5em;
+		margin-bottom: 0.5em;
+
+		.grammarserif {
+		    font-family: "LM Roman 9";
+		}
+
+		/* Definitions of grammar non-terminals */
+		blockquote:has(div.line-block) {
+			margin-left: 30pt;
+			margin-top: 0pt;
+			margin-bottom: 0pt;
+		}
+
+		/* Grammar terminals */
+		.sourceCode {
+			font-family: "LM Mono 9";
+			font-size: calc(9pt * 1.2);
+		}
+	}
+
+	sub, sup {
+		font-family: "LM Roman 7";
+		font-size: calc(7pt * 1.2);
+		line-height: 0;
+	}
+
+	.grammarterm {
+		font-family: "LM Sans 10";
+		font-size: calc(10pt * 1.2);
+	}
+
+	p {
+		margin-top: 5pt;
+		margin-bottom: 5pt;
+	}
+
+	ul {
+	    padding-left: 2.5em;
+	}
+
+	.sourceCode {
+		font-family: "LM Mono 10";
+		font-size: calc(10pt * 1.2);
+   		font-style: normal;
+		background-color: #f0f0f0;
+	}
+
+	span:has(> span.smallplus) {
+		display: inline-flex;
+		align-items: center;
+
+		span.smallplus {
+			font-family: "LM Roman 6";
+		}
+	}
+
+	.note,
+	.example {
+		font-family: "LM Roman 9";
+		font-size: calc(9pt * 1.2);
+
+		.grammarterm {
+			font-family: "LM Sans 9";
+			font-size: calc(9pt * 1.2);
+		}
+
+		.sourceCode {
+			font-family: "LM Mono 9";
+			font-size: calc(9pt * 1.2);
+
+			.comment {
+				font-family: "LM Roman 9";
+				font-style: italic;
+				font-size: calc(9pt * 1.2);
+			}
+		}
+	}
 }
 
 span.textsuperscript {
