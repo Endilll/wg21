@@ -10,12 +10,6 @@
   src: url(lmmono10-regular.otf) format('opentype');
 }
 
-/* @font-face {
-  font-family: "LM Roman 6";
-  font-style: normal;
-  src: url(lmroman6-regular.otf) format('opentype');
-} */
-
 @font-face {
   font-family: "LM Roman 7";
   font-style: normal;
@@ -50,6 +44,12 @@
   font-family: "LM Roman 10";
   font-style: normal;
   src: url(lmroman10-regular.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "LM Roman Caps 10";
+  font-style: normal;
+  src: url(lmromancamps10-regular.otf) format('opentype');
 }
 
 @font-face {
