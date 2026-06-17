@@ -318,6 +318,7 @@ code.itemdeclcode {
 
 .sourceCode {
     font-style: normal;
+	text-align: left;
 }
 
 div.sourceCode {
